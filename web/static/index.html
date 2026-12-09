@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>robo.db · Unitree log analytics</title>
+<meta name="description" content="Read-only log analytics for the robo.db SQLite database written by the Unitree robot dog.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='14' font-size='14'>🐕</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">🐕</span>
+    <div>
+      <h1>Unitree log analytics</h1>
+      <p class="muted mono" id="db-path">loading…</p>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="chips" id="level-chips" role="group" aria-label="Filter by log level"></div>
+    <input id="search" type="search" placeholder="search message or fields…" autocomplete="off" aria-label="Search log text">
+    <button id="reset" class="btn" type="button" title="Clear every filter">Reset</button>
+    <a class="btn" id="export" href="api/export?format=csv" download>Export CSV</a>
+    <button id="theme" class="btn icon" type="button" title="Toggle light / dark">◐</button>
+  </div>
+</header>
+
+<main>
+  <section class="kpis" id="kpis" aria-live="polite"></section>
+
+  <section class="panel" data-panel>
+    <div class="panel-head">
+      <h2>Event timeline</h2>
+      <p class="hint" id="timeline-hint">stacked by log level · drag inside the chart or the slider below to zoom · the selection becomes the time filter</p>
+    </div>
+    <div class="chart chart-xl" id="timeline"></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel" data-panel>
+      <div class="panel-head"><h2>Log levels</h2><p class="hint">share of all events</p></div>
+      <div class="chart" id="levels"></div>
+    </section>
+
+    <section class="panel" data-panel>
+      <div class="panel-head"><h2>Components</h2><p class="hint">click a bar to filter</p></div>
+      <div class="chart" id="components"></div>
+    </section>
+
+    <section class="panel wide" data-panel>
+      <div class="panel-head">
+        <h2>Most frequent log lines</h2>
+        <p class="hint">grouped by message <em>template</em> — numbers, ids and paths are collapsed into
+          <code>{n}</code> <code>{id}</code> <code>{path}</code> so that one log statement is one bar. Click a bar to filter the table below.</p>
+      </div>
+      <div class="chart chart-xl" id="templates"></div>
+    </section>
+
+    <section class="panel" data-panel>
+      <div class="panel-head"><h2>Sessions</h2><p class="hint">one row per start of the dog · click to filter</p></div>
+      <div class="table-wrap">
+        <table id="sessions">
+          <thead><tr><th>started</th><th class="num">events</th><th class="num">err</th><th class="num">dur</th><th>first line / worst error</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel" data-panel>
+      <div class="panel-head"><h2>Component × level</h2><p class="hint">where the noise lives</p></div>
+      <div class="chart" id="heatmap"></div>
+    </section>
+
+    <section class="panel wide" data-panel>
+      <div class="panel-head">
+        <h2>Telemetry hidden in the <code>fields</code> payload</h2>
+        <p class="hint">numeric values become time series, integer-valued ones also get a histogram, text values a breakdown — derived generically, so new fields appear without a code change</p>
+      </div>
+      <div class="metric-grid" id="metrics"></div>
+    </section>
+
+    <section class="panel wide" data-panel>
+      <div class="panel-head">
+        <h2>Log lines <span class="pill" id="table-count">–</span></h2>
+        <div class="pager">
+          <button id="page-prev" class="btn" type="button">‹ newer</button>
+          <span id="page-info" class="muted"></span>
+          <button id="page-next" class="btn" type="button">older ›</button>
+        </div>
+      </div>
+      <div class="table-wrap tall">
+        <table id="logs">
+          <thead>
+            <tr>
+              <th data-sort="time" title="toggle newest/oldest first">time ⇅</th>
+              <th>level</th>
+              <th>component</th>
+              <th class="grow">message</th>
+              <th>session</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <footer class="foot muted">
+    Read-only over <span class="mono">logs</span> · aggregates computed in SQLite, message templates normalised in Go ·
+    <a href="api/health">api/health</a> · <a href="api/export?format=ndjson" download>ndjson</a>
+  </footer>
+</main>
+
+<aside class="drawer" id="detail" hidden aria-label="Log entry detail"></aside>
+
+<template id="tpl-detail">
+  <div class="drawer-head">
+    <div>
+      <div class="row-label"><span class="badge"></span><span class="mono muted"></span></div>
+      <h3></h3>
+    </div>
+    <button class="btn icon" type="button" data-close title="Close (Esc)">✕</button>
+  </div>
+  <dl class="kv"></dl>
+  <pre class="raw mono"></pre>
+</template>
+
+<script src="vendor/echarts.min.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+
+</html>
